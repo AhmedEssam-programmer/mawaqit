@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../data/countries.dart';
-import 'feedback_page.dart';
 import '../services/notification_service.dart';
 import '../services/prayer_settings.dart';
-
+import 'feedback_page.dart';
+import '../widgets/notification_permission_button.dart';
 class SettingsPage extends StatefulWidget {
   /// بتتنادى بعد أي تغيير عشان الجدولة تتحدث
   final Future<void> Function() onChanged;
@@ -117,6 +118,19 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
             title: const Text('تجربة تنبيه صلاة عادية'),
             onTap: () => Notifier.showPrayerTest('الظهر', PrayerSettings.adhanSound),
           ),
+
+          // ملاحظات: برا أي شرط، فبتظهر دايماً
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.feedback_outlined),
+            title: const Text('أرسل ملاحظة أو مشكلة'),
+            subtitle: const Text('هتوصلنا مباشرة'),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => FeedbackPage(country: widget.country),
+            )),
+          ),
+
+          // الشرط ده بيخص المنبهات الدقيقة بس، وبيختفي لما الصلاحية تتفعّل
           if (exact == false) ...[
             const Divider(),
             ListTile(
@@ -125,16 +139,8 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
               subtitle: const Text('من غيرها التنبيه ممكن يتأخر دقائق عن وقت الصلاة'),
               onTap: Notifier.requestExactAlarms,
             ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.feedback_outlined),
-              title: const Text('أرسل ملاحظة أو مشكلة'),
-              subtitle: const Text('هتوصلنا مباشرة'),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => FeedbackPage(country: widget.country),
-              )),
-            ),
           ],
+          const NotificationPermissionButton(),
         ],
       ),
     );

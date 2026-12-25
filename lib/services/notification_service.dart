@@ -34,7 +34,7 @@ class Notifier {
 
   static Future<void> init() async {
     const settings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings('ic_stat_mawaqit'),
       iOS: DarwinInitializationSettings(),
     );
     await _plugin.initialize(settings);

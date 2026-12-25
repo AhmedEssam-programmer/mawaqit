@@ -29,18 +29,37 @@ class _FeedbackPageState extends State<FeedbackPage> {
   void _toast(String t) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
 
+  String _reason(String res) {
+    switch (res) {
+      case 'forbidden':
+        return 'الكلمة السرية في التطبيق مختلفة عن السكريبت';
+      case 'error':
+        return 'السكريبت فشل، شوف صفحة Executions';
+      case 'empty':
+        return 'الرسالة قصيرة';
+      default:
+        return res;
+    }
+  }
+
   Future<void> _send() async {
     final text = _msg.text.trim();
-    if (text.length < 5) return _toast('اكتب وصف المشكلة (5 حروف على الأقل)');
+    if (text.length < 5) {
+      _toast('اكتب وصف المشكلة (5 حروف على الأقل)');
+      return;
+    }
 
     // حماية بسيطة من الإرسال المتكرر
     final p = await SharedPreferences.getInstance();
     final last = p.getInt('feedback_last') ?? 0;
     final wait = _cooldown.inMilliseconds - (DateTime.now().millisecondsSinceEpoch - last);
-    if (wait > 0) return _toast('استنى ${(wait / 1000).ceil()} ثانية قبل إرسال ملاحظة تانية');
+    if (wait > 0) {
+      _toast('استنى ${(wait / 1000).ceil()} ثانية قبل إرسال ملاحظة تانية');
+      return;
+    }
 
     setState(() => sending = true);
-    final ok = await FeedbackService.send(
+    final res = await FeedbackService.send(
       message: text,
       contact: _contact.text.trim().isEmpty ? null : _contact.text.trim(),
       country: '${widget.country.name} - ${widget.country.city}',
@@ -48,13 +67,14 @@ class _FeedbackPageState extends State<FeedbackPage> {
     if (!mounted) return;
     setState(() => sending = false);
 
-    if (ok) {
+    if (res == 'ok') {
       await p.setInt('feedback_last', DateTime.now().millisecondsSinceEpoch);
       _msg.clear();
+      if (!mounted) return;
       _toast('تم الإرسال، شكراً لك 🌙');
       Navigator.pop(context);
     } else {
-      _toast('فشل الإرسال، اتأكد من الإنترنت وجرب تاني');
+      _toast('فشل الإرسال: ${_reason(res)}');
     }
   }
 
@@ -91,7 +111,8 @@ class _FeedbackPageState extends State<FeedbackPage> {
             onPressed: sending ? null : _send,
             icon: sending
                 ? const SizedBox(
-                width: 18, height: 18,
+                width: 18,
+                height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.send),
             label: Text(sending ? 'جاري الإرسال...' : 'إرسال'),

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.unititle"
+    namespace = "com.kheper_tech.mawaqit"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -20,7 +20,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.unititle"
+        applicationId = "com.kheper_tech.mawaqit"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
